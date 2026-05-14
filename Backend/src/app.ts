@@ -1,10 +1,21 @@
 import express from 'express';
 import runGraph from './ai/graph.ai.js';
+import cors from 'cors';
 
 const app = express();
 
-app.get("/", async (req, res)=>{
-  const result = await runGraph("Write a prgram to calculate the factorial of a number in JavaScript");
+app.use(cors({
+  origin: ["http://localhost:5173"],
+  credentials: true
+}));
+app.use(express.json());
+
+app.post("/responses", async (req, res) => {
+  const problem = req.body.problem
+  if(!problem){
+    return res.json({error: "Please provide a problem"});
+  }
+  const result = await runGraph(problem);
   res.json(result);
 });
 
